@@ -2,6 +2,8 @@ package com.Project.Blog.articles;
 
 import com.Project.Blog.articles.dtos.CreateArticleReq;
 import com.Project.Blog.articles.dtos.UpdateArticleReq;
+import com.Project.Blog.exceptions.ArticleNotFoundException;
+import com.Project.Blog.exceptions.UserNotFoundException;
 import com.Project.Blog.users.UserEntity;
 import com.Project.Blog.users.UserRepositary;
 import com.Project.Blog.users.UsersService;
@@ -28,7 +30,7 @@ public class ArticleService {
         return articleRepositary.findAll();
     }
 
-    public ArticleEntity getBySlug(String slug)throws Exception {
+    public ArticleEntity getBySlug(String slug) {
         ArticleEntity article= articleRepositary.findBySlug(slug);
         if (article==null){
             throw new ArticleNotFoundException(slug);
@@ -37,9 +39,9 @@ public class ArticleService {
     }
 
 
-    public ArticleEntity createArticle(CreateArticleReq req, Long authorId) throws UsersService.UserNotFoundException {
+    public ArticleEntity createArticle(CreateArticleReq req, Long authorId) throws UserNotFoundException {
 
-        UserEntity author= userRepositary.findById(authorId).orElseThrow(()-> new UsersService.UserNotFoundException(authorId));
+        UserEntity author= userRepositary.findById(authorId).orElseThrow(()-> new UserNotFoundException(authorId));
 
       return articleRepositary.save(ArticleEntity.
               builder().
@@ -51,7 +53,7 @@ public class ArticleService {
               body(req.getBody()).build());
     }
 
-    public  ArticleEntity updateArticle(UpdateArticleReq req , Long articleId)throws Exception{
+    public  ArticleEntity updateArticle(UpdateArticleReq req , Long articleId){
       ArticleEntity article = articleRepositary.findById(articleId).orElseThrow(()-> new ArticleNotFoundException(articleId));
         if (req.getTitle()!=null){
             article.setTitle(req.getTitle());
@@ -69,11 +71,5 @@ public class ArticleService {
 
     }
 
-    static class ArticleNotFoundException extends Exception {
-        public ArticleNotFoundException(String slug) {
-            super("Article related to this "+slug+ " not found");
-        }public ArticleNotFoundException(Long articleId) {
-            super("Article related to this id : "+articleId+ " not found");
-        }
-    }
+
 }

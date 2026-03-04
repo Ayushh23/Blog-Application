@@ -1,6 +1,7 @@
 package com.Project.Blog.users;
 
 
+import com.Project.Blog.exceptions.UserNotFoundException;
 import com.Project.Blog.users.dtos.CreateUserRequest;
 import org.springframework.stereotype.Service;
 
@@ -28,12 +29,12 @@ public class UsersService {
     public Optional<UserEntity> getUser(String username){
         return  userRepositary.findByUsername(username);
     }
-  public UserEntity getUser(Long userId) throws UserNotFoundException {
+  public UserEntity getUser(Long userId)  {
         return userRepositary.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
     }
 
 
-    public Optional<UserEntity> login(CreateUserRequest req) throws UserNotFoundException {
+    public Optional<UserEntity> login(CreateUserRequest req) {
         Optional<UserEntity> user=userRepositary.findByUsername(req.getUsername());
         if (user==null){
             throw new UserNotFoundException(req.getUsername());
@@ -41,13 +42,6 @@ public class UsersService {
         return user;
     }
 
-   public static class  UserNotFoundException extends Exception{
-        public UserNotFoundException (String username){
-            super("User " +username+ " Not exist");
-        }
-       public UserNotFoundException (Long userId){
-           super("User with id :" +userId+ " Not exist");
-       }
-    }
+
 
 }
